@@ -1,0 +1,386 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>FLICKZY</title>
+
+<style>
+
+body{
+font-family: Arial;
+margin:0;
+background:linear-gradient(120deg,#ff0080,#7928ca,#2af598);
+background-size:400% 400%;
+animation:bg 10s infinite alternate;
+color:white;
+}
+
+@keyframes bg{
+0%{background-position:0%}
+100%{background-position:100%}
+}
+
+.page{
+display:none;
+padding:20px;
+}
+
+.active{
+display:block;
+}
+
+h1{
+text-align:center;
+}
+
+.movie-container{
+display:grid;
+grid-template-columns:repeat(auto-fit,minmax(250px,1fr));
+gap:20px;
+margin-top:30px;
+}
+
+.movie-card{
+background:white;
+color:black;
+padding:20px;
+border-radius:15px;
+box-shadow:0 5px 15px rgba(0,0,0,0.3);
+cursor:pointer;
+transition:0.3s;
+}
+
+.movie-card:hover{
+transform:scale(1.05);
+background:#ffeaa7;
+}
+
+button{
+padding:12px 25px;
+border:none;
+border-radius:10px;
+background:#ff4757;
+color:white;
+font-size:16px;
+cursor:pointer;
+margin-top:20px;
+}
+
+button:hover{
+background:#e84118;
+}
+
+/* seat layout */
+
+.screen{
+background:white;
+color:black;
+text-align:center;
+padding:10px;
+margin:20px auto;
+width:60%;
+border-radius:10px;
+font-weight:bold;
+}
+
+.theatre{
+width:80%;
+margin:auto;
+}
+
+.row{
+display:flex;
+justify-content:center;
+margin:5px;
+}
+
+.seat{
+width:35px;
+height:35px;
+margin:5px;
+background:#2ecc71;
+border-radius:5px;
+cursor:pointer;
+display:flex;
+align-items:center;
+justify-content:center;
+font-size:12px;
+color:black;
+}
+
+.seat.selected{
+background:yellow;
+}
+
+.seat.booked{
+background:red;
+cursor:not-allowed;
+}
+
+.legend{
+display:flex;
+justify-content:center;
+gap:20px;
+margin-top:20px;
+}
+
+.box{
+width:20px;
+height:20px;
+display:inline-block;
+margin-right:5px;
+}
+
+.bill{
+background:white;
+color:black;
+padding:20px;
+border-radius:10px;
+width:350px;
+margin:auto;
+}
+
+input{
+padding:10px;
+width:90%;
+margin:10px 0;
+border-radius:8px;
+border:none;
+}
+
+</style>
+</head>
+
+<body>
+
+<!-- PAGE 1 MOVIE LIST -->
+
+<div id="home" class="page active">
+
+<h1>🎬 FLICKZY</h1>
+
+<div class="movie-container">
+
+<div class="movie-card" onclick="selectMovie('RRR','AMB Cinemas',250)">
+<h3>RRR</h3>
+<p>Theater : AMB Cinemas</p>
+<p>Price : ₹250</p>
+</div>
+
+<div class="movie-card" onclick="selectMovie('Pushpa 2','Prasads IMAX',220)">
+<h3>Pushpa 2</h3>
+<p>Theater : Prasads IMAX</p>
+<p>Price : ₹220</p>
+</div>
+
+<div class="movie-card" onclick="selectMovie('Salaar','Asian Cinemas',240)">
+<h3>Salaar</h3>
+<p>Theater : Asian Cinemas</p>
+<p>Price : ₹240</p>
+</div>
+
+<div class="movie-card" onclick="selectMovie('Devara','PVR Cinemas',200)">
+<h3>Devara</h3>
+<p>Theater : PVR Cinemas</p>
+<p>Price : ₹200</p>
+</div>
+
+<div class="movie-card" onclick="selectMovie('Kalki 2898 AD','INOX',300)">
+<h3>Kalki 2898 AD</h3>
+<p>Theater : INOX</p>
+<p>Price : ₹300</p>
+</div>
+
+</div>
+</div>
+
+
+<!-- PAGE 2 SEAT SELECTION -->
+
+<div id="seats" class="page">
+
+<h1 id="movieTitle"></h1>
+
+<div class="screen">SCREEN</div>
+
+<div class="theatre" id="theatre"></div>
+
+<div class="legend">
+<div><span class="box" style="background:#2ecc71"></span>Available</div>
+<div><span class="box" style="background:yellow"></span>Selected</div>
+<div><span class="box" style="background:red"></span>Booked</div>
+</div>
+
+<center>
+<button onclick="proceedPayment()">Proceed To Payment</button>
+</center>
+
+</div>
+
+
+<!-- PAGE 3 PAYMENT -->
+
+<div id="payment" class="page">
+
+<h1>💳 Payment</h1>
+
+<div class="bill">
+
+<p><b>Movie:</b> <span id="billMovie"></span></p>
+<p><b>Theater:</b> <span id="billTheatre"></span></p>
+<p><b>Seats:</b> <span id="billSeats"></span></p>
+<p><b>Price per ticket:</b> ₹<span id="billPrice"></span></p>
+
+<h3>Total : ₹<span id="total"></span></h3>
+
+<input placeholder="Card Number">
+<input placeholder="Card Holder Name">
+<input placeholder="CVV">
+
+<center>
+<button onclick="payNow()">Pay Now</button>
+</center>
+
+</div>
+
+</div>
+
+
+<!-- PAGE 4 BILL -->
+
+<div id="billPage" class="page">
+
+<h1>🎟 Ticket Confirmation</h1>
+
+<div class="bill">
+
+<h2>Booking Successful ✅</h2>
+
+<p><b>Movie :</b> <span id="fMovie"></span></p>
+<p><b>Theater :</b> <span id="fTheatre"></span></p>
+<p><b>Seats :</b> <span id="fSeats"></span></p>
+<p><b>Total Paid :</b> ₹<span id="fTotal"></span></p>
+
+<h3>Enjoy Your Movie 🍿</h3>
+
+<button onclick="location.reload()">Book Another Ticket</button>
+
+</div>
+
+</div>
+
+
+<script>
+
+let movieName=""
+let theatre=""
+let price=0
+let selectedSeats=[]
+
+function showPage(id){
+document.querySelectorAll(".page").forEach(p=>p.classList.remove("active"))
+document.getElementById(id).classList.add("active")
+}
+
+function selectMovie(name,th,pr){
+
+movieName=name
+theatre=th
+price=pr
+
+document.getElementById("movieTitle").innerHTML=
+name+" - "+th+" (₹"+pr+")"
+
+generateSeats()
+
+showPage("seats")
+}
+
+function generateSeats(){
+
+const theatreDiv=document.getElementById("theatre")
+theatreDiv.innerHTML=""
+
+const rows=8
+const cols=12
+
+const letters="ABCDEFGH"
+
+for(let r=0;r<rows;r++){
+
+let row=document.createElement("div")
+row.className="row"
+
+for(let c=1;c<=cols;c++){
+
+let seat=document.createElement("div")
+seat.className="seat"
+
+let seatNo=letters[r]+c
+seat.innerText=seatNo
+
+if(Math.random()<0.2){
+seat.classList.add("booked")
+}else{
+seat.onclick=()=>toggleSeat(seat,seatNo)
+}
+
+row.appendChild(seat)
+
+}
+
+theatreDiv.appendChild(row)
+
+}
+
+}
+
+function toggleSeat(seat,seatNo){
+
+if(seat.classList.contains("selected")){
+seat.classList.remove("selected")
+selectedSeats=selectedSeats.filter(s=>s!=seatNo)
+}else{
+seat.classList.add("selected")
+selectedSeats.push(seatNo)
+}
+
+}
+
+function proceedPayment(){
+
+if(selectedSeats.length==0){
+alert("Select seats first")
+return
+}
+
+document.getElementById("billMovie").innerText=movieName
+document.getElementById("billTheatre").innerText=theatre
+document.getElementById("billSeats").innerText=selectedSeats.join(", ")
+document.getElementById("billPrice").innerText=price
+
+let total=price*selectedSeats.length
+
+document.getElementById("total").innerText=total
+
+showPage("payment")
+
+}
+
+function payNow(){
+
+let total=price*selectedSeats.length
+
+document.getElementById("fMovie").innerText=movieName
+document.getElementById("fTheatre").innerText=theatre
+document.getElementById("fSeats").innerText=selectedSeats.join(", ")
+document.getElementById("fTotal").innerText=total
+
+showPage("billPage")
+
+}
+
+</script>
+
+</body>
+</html>
